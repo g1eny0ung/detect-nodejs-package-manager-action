@@ -17,19 +17,25 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        manager: [npm, yarn, pnpm]
+        manager: [npm, yarn, pnpm, nolock]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+        if: ${{ matrix.manager == 'pnpm' }}
+        with:
+          version: 10
       - name: Detect package manager
+        id: package-manager
         uses: g1eny0ung/detect-nodejs-package-manager-action@main
         with:
           working-directory: ./tests/${{ matrix.manager }}
-          env-name: pm
-      - uses: pnpm/action-setup@v2
-        if: ${{ matrix.manager == 'pnpm' }}
-        name: Install pnpm
-        with:
-          version: 8
+          env-name: PM
+      - name: Set custom env variable for package manager
+        shell: bash
+        run: echo "CUSTOM_PM=${{ steps.package-manager.outputs.package-manager }}" >> "$GITHUB_ENV"
       - name: Install dependencies
-        run: $pm install
         working-directory: ./tests/${{ matrix.manager }}
+        run: |
+          set -x
+          $PM install
+          $CUSTOM_PM install
