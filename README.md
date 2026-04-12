@@ -25,19 +25,16 @@ jobs:
       matrix:
         manager: [npm, yarn, pnpm]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Detect package manager
-        uses: g1eny0ung/detect-nodejs-package-manager-action@v1
+        uses: g1eny0ung/detect-nodejs-package-manager-action@main
         with:
           working-directory: ./tests/${{ matrix.manager }}
-          env-name: pm
-      - uses: pnpm/action-setup@v2
+          env-name: PM
+      - uses: pnpm/action-setup@v6
         if: ${{ matrix.manager == 'pnpm' }}
-        name: Install pnpm
-        with:
-          version: 8
       - name: Install dependencies
-        run: $pm install
+        run: $PM install
         working-directory: ./tests/${{ matrix.manager }}
 ```
 
@@ -50,17 +47,17 @@ jobs:
 
 ## Env name
 
-You need to specify an env name to get the package manager name. The default is empty, if you don't specify it, you can get the package manager name through the output value of the step:
+You need to specify an env name to get the package manager name. The default is empty. If you don't specify it, you can get the package manager name through the output value of the step:
 
 ```yaml
 - name: Detect package manager
   id: package-manager
   uses: g1eny0ung/detect-nodejs-package-manager-action@v1
-- name: Set environment variable
+- name: Set custom env variable for package manager
   shell: bash
-  run: echo "$pm=${{ steps.package-manager.outputs.pm }}" >> "$GITHUB_ENV"
+  run: echo "CUSTOM_PM=${{ steps.package-manager.outputs.pm }}" >> "$GITHUB_ENV"
 - name: Install dependencies
-  run: $pm install
+  run: $CUSTOM_PM install
 ```
 
 ## License
