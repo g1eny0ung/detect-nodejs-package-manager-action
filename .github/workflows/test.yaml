@@ -30,7 +30,7 @@ jobs:
           env-name: PM
       - name: Set custom env variable for package manager
         shell: bash
-        run: echo "CUSTOM_PM=${{ steps.package-manager.outputs.pm }}" >> "$GITHUB_ENV"
+        run: echo "CUSTOM_PM=${{ steps.package-manager.outputs.package-manager }}" >> "$GITHUB_ENV"
       - name: Install dependencies
         run: |
           $PM install

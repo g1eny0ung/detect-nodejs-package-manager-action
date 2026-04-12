@@ -55,7 +55,7 @@ You need to specify an env name to get the package manager name. The default is 
   uses: g1eny0ung/detect-nodejs-package-manager-action@v1
 - name: Set custom env variable for package manager
   shell: bash
-  run: echo "CUSTOM_PM=${{ steps.package-manager.outputs.pm }}" >> "$GITHUB_ENV"
+  run: echo "CUSTOM_PM=${{ steps.package-manager.outputs.package-manager }}" >> "$GITHUB_ENV"
 - name: Install dependencies
   run: $CUSTOM_PM install
 ```
