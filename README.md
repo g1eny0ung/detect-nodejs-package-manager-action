@@ -26,16 +26,25 @@ jobs:
         manager: [npm, yarn, pnpm]
     steps:
       - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+        if: ${{ matrix.manager == 'pnpm' }}
+        with:
+          version: 10
       - name: Detect package manager
+        id: package-manager
         uses: g1eny0ung/detect-nodejs-package-manager-action@main
         with:
           working-directory: ./tests/${{ matrix.manager }}
           env-name: PM
-      - uses: pnpm/action-setup@v6
-        if: ${{ matrix.manager == 'pnpm' }}
+      - name: Set custom env variable for package manager
+        shell: bash
+        run: echo "CUSTOM_PM=${{ steps.package-manager.outputs.package-manager }}" >> "$GITHUB_ENV"
       - name: Install dependencies
-        run: $PM install
         working-directory: ./tests/${{ matrix.manager }}
+        run: |
+          set -x
+          $PM install
+          $CUSTOM_PM install
 ```
 
 ## Inputs

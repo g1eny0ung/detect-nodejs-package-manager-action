@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        manager: [npm, yarn, pnpm]
+        manager: [npm, yarn, pnpm, nolock]
     steps:
       - uses: actions/checkout@v6
       - uses: pnpm/action-setup@v6
