@@ -12,7 +12,15 @@ and eventually output a usable action. Now you can combine this action and gener
 
 ## Usage
 
-The action checks for `pnpm-lock.yaml`, `yarn.lock`, and `package-lock.json` in that order.
+The action uses the first matching lockfile in the working directory.
+
+| Lockfile (in priority order) | Package manager |
+| --- | --- |
+| `bun.lock` | `bun` |
+| `pnpm-lock.yaml` | `pnpm` |
+| `yarn.lock` | `yarn` |
+| `package-lock.json` | `npm` |
+
 If none of these files exist, it defaults to `npm`.
 
 ```yaml

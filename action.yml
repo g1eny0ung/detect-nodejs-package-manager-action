@@ -24,7 +24,9 @@ runs:
       run: |
         DETECTED_PM=""
 
-        if [[ -f "pnpm-lock.yaml" ]]; then
+        if [[ -f "bun.lock" ]]; then
+          DETECTED_PM="bun"
+        elif [[ -f "pnpm-lock.yaml" ]]; then
           DETECTED_PM="pnpm"
         elif [[ -f "yarn.lock" ]]; then
           DETECTED_PM="yarn"
