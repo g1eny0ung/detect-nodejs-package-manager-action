@@ -19,23 +19,17 @@ jobs:
       matrix:
         manager: [npm, yarn, pnpm, nolock]
     steps:
-      - uses: actions/checkout@v6
-      - uses: pnpm/action-setup@v6
-        if: ${{ matrix.manager == 'pnpm' }}
-        with:
-          version: 10
+      - uses: actions/checkout@v7
       - name: Detect package manager
         id: package-manager
-        uses: g1eny0ung/detect-nodejs-package-manager-action@main
+        uses: ./
         with:
           working-directory: ./tests/${{ matrix.manager }}
           env-name: PM
-      - name: Set custom env variable for package manager
-        shell: bash
-        run: echo "CUSTOM_PM=${{ steps.package-manager.outputs.package-manager }}" >> "$GITHUB_ENV"
-      - name: Install dependencies
-        working-directory: ./tests/${{ matrix.manager }}
+      - name: Verify package manager
+        env:
+          EXPECTED: ${{ matrix.manager == 'nolock' && 'npm' || matrix.manager }}
+          OUTPUT: ${{ steps.package-manager.outputs.package-manager }}
         run: |
-          set -x
-          $PM install
-          $CUSTOM_PM install
+          test "$PM" = "$EXPECTED"
+          test "$OUTPUT" = "$EXPECTED"

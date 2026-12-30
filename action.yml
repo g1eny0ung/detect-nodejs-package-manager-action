@@ -39,4 +39,7 @@ runs:
     - name: Set environment variable
       if: ${{ inputs.env-name != '' }}
       shell: bash
-      run: echo "${{ inputs.env-name }}=${{ steps.set-package-manager.outputs.pm }}" >> "$GITHUB_ENV"
+      env:
+        ENV_NAME: ${{ inputs.env-name }}
+        PM: ${{ steps.set-package-manager.outputs.pm }}
+      run: echo "$ENV_NAME=$PM" >> "$GITHUB_ENV"

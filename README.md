@@ -12,39 +12,20 @@ and eventually output a usable action. Now you can combine this action and gener
 
 ## Usage
 
-Below is a workflow that is used to test this action. You can find it in this repository.
-
-In the `tests` directory, there are three subdirectories, which contain different lock files.
-This action will be based on the lock file to detect the package manager used by the project.
+The action checks for `pnpm-lock.yaml`, `yarn.lock`, and `package-lock.json` in that order.
+If none of these files exist, it defaults to `npm`.
 
 ```yaml
 jobs:
-  test:
+  detect:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        manager: [npm, yarn, pnpm]
     steps:
-      - uses: actions/checkout@v6
-      - uses: pnpm/action-setup@v6
-        if: ${{ matrix.manager == 'pnpm' }}
-        with:
-          version: 10
+      - uses: actions/checkout@v7
       - name: Detect package manager
-        id: package-manager
-        uses: g1eny0ung/detect-nodejs-package-manager-action@main
+        uses: g1eny0ung/detect-nodejs-package-manager-action@v1
         with:
-          working-directory: ./tests/${{ matrix.manager }}
           env-name: PM
-      - name: Set custom env variable for package manager
-        shell: bash
-        run: echo "CUSTOM_PM=${{ steps.package-manager.outputs.package-manager }}" >> "$GITHUB_ENV"
-      - name: Install dependencies
-        working-directory: ./tests/${{ matrix.manager }}
-        run: |
-          set -x
-          $PM install
-          $CUSTOM_PM install
+      - run: echo "Detected $PM"
 ```
 
 ## Inputs
@@ -56,17 +37,15 @@ jobs:
 
 ## Env name
 
-You need to specify an env name to get the package manager name. The default is empty. If you don't specify it, you can get the package manager name through the output value of the step:
+Set `env-name` to make the result available as an environment variable in subsequent steps.
+The `package-manager` output is available even when you omit `env-name`.
 
 ```yaml
+- uses: actions/checkout@v7
 - name: Detect package manager
   id: package-manager
   uses: g1eny0ung/detect-nodejs-package-manager-action@v1
-- name: Set custom env variable for package manager
-  shell: bash
-  run: echo "CUSTOM_PM=${{ steps.package-manager.outputs.package-manager }}" >> "$GITHUB_ENV"
-- name: Install dependencies
-  run: $CUSTOM_PM install
+- run: echo "Detected ${{ steps.package-manager.outputs.package-manager }}"
 ```
 
 ## License
